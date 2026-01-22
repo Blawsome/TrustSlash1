@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TrustSlash - Reputation Prediction Markets</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-red: #FF0844;
+            --primary-green: #00FF94;
+            --dark-bg: #0A0E1A;
+            --card-bg: #13192B;
+            --border-glow: #2A3550;
+            --text-primary: #E8EEFF;
+            --text-secondary: #8B93B0;
+            --accent-purple: #9D4EDD;
+            --warning-orange: #FF6B00;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Animated background grid */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(var(--border-glow) 1px, transparent 1px),
+                linear-gradient(90deg, var(--border-glow) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.15;
+            z-index: 0;
+            animation: gridScroll 20s linear infinite;
+        }
+        
+        @keyframes gridScroll {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Header */
+        header {
+            padding: 2rem 0;
+            border-bottom: 2px solid var(--border-glow);
+            background: linear-gradient(180deg, rgba(10,14,26,0.95) 0%, rgba(10,14,26,0.7) 100%);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            animation: slideDown 0.6s ease-out;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--primary-red), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            position: relative;
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(255, 8, 68, 0.5)); }
+            50% { filter: drop-shadow(0 0 20px rgba(255, 8, 68, 0.8)); }
+        }
+        
+        .wallet-btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, var(--primary-red), var(--accent-purple));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .wallet-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .wallet-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .wallet-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 8, 68, 0.4);
+        }
+        
+        /* Hero Section */
+        .hero {
+            padding: 4rem 0;
+            text-align: center;
+            animation: fadeIn 1s ease-out 0.2s both;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            margin-bottom: 1rem;
+            line-height: 1.2;
+        }
+        
+        .slash {
+            color: var(--primary-red);
+            position: relative;
+            display: inline-block;
+            animation: slashGlow 2s ease-in-out infinite;
+        }
+        
+        @keyframes slashGlow {
+            0%, 100% { 
+                text-shadow: 0 0 20px rgba(255, 8, 68, 0.8),
+                             0 0 40px rgba(255, 8, 68, 0.4);
+            }
+            50% { 
+                text-shadow: 0 0 30px rgba(255, 8, 68, 1),
+                             0 0 60px rgba(255, 8, 68, 0.6);
+            }
+        }
+        
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+            line-height: 1.6;
+        }
+        
+        /* Stats Bar */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+            animation: fadeIn 1s ease-out 0.4s both;
+        }
+        
+        .stat-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 8, 68, 0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .stat-card:hover::before {
+            left: 100%;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-red);
+            box-shadow: 0 10px 30px rgba(255, 8, 68, 0.2);
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+        
+        /* Market Cards */
+        .markets-section {
+            margin: 4rem 0;
+            animation: fadeIn 1s ease-out 0.6s both;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+        
+        .section-header h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .filter-tabs {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            background: transparent;
+            border: 1px solid var(--border-glow);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+        }
+        
+        .filter-tab:hover,
+        .filter-tab.active {
+            background: var(--card-bg);
+            border-color: var(--primary-red);
+            color: var(--text-primary);
+        }
+        
+        .markets-grid {
+            display: grid;
+            gap: 1.5rem;
+        }
+        
+        .market-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+            animation: slideIn 0.6s ease-out both;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .market-card:nth-child(1) { animation-delay: 0.1s; }
+        .market-card:nth-child(2) { animation-delay: 0.2s; }
+        .market-card:nth-child(3) { animation-delay: 0.3s; }
+        .market-card:nth-child(4) { animation-delay: 0.4s; }
+        
+        .market-card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-red), var(--accent-purple));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+        
+        .market-card:hover::after {
+            transform: scaleX(1);
+        }
+        
+        .market-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-red);
+            box-shadow: 0 15px 40px rgba(255, 8, 68, 0.2);
+        }
+        
+        .market-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1.5rem;
+        }
+        
+        .target-info {
+            flex: 1;
+        }
+        
+        .target-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .slash-status {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            background: rgba(255, 8, 68, 0.15);
+            border: 1px solid var(--primary-red);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--primary-red);
+            animation: statusPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        .time-remaining {
+            text-align: right;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+        
+        .time-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--warning-orange);
+            display: block;
+            margin-top: 0.25rem;
+        }
+        
+        .reputation-bar {
+            margin: 1.5rem 0;
+        }
+        
+        .rep-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        
+        .rep-current {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .rep-progress {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .rep-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-green), var(--accent-purple));
+            border-radius: 10px;
+            transition: width 1s ease-out;
+            box-shadow: 0 0 10px rgba(0, 255, 148, 0.5);
+        }
+        
+        .betting-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        
+        .bet-option {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .bet-option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .bet-slash::before {
+            background: radial-gradient(circle at center, rgba(255, 8, 68, 0.2), transparent);
+        }
+        
+        .bet-survive::before {
+            background: radial-gradient(circle at center, rgba(0, 255, 148, 0.2), transparent);
+        }
+        
+        .bet-option:hover::before {
+            opacity: 1;
+        }
+        
+        .bet-option:hover {
+            border-color: currentColor;
+            transform: scale(1.03);
+        }
+        
+        .bet-slash {
+            color: var(--primary-red);
+        }
+        
+        .bet-slash:hover {
+            box-shadow: 0 5px 20px rgba(255, 8, 68, 0.3);
+        }
+        
+        .bet-survive {
+            color: var(--primary-green);
+        }
+        
+        .bet-survive:hover {
+            box-shadow: 0 5px 20px rgba(0, 255, 148, 0.3);
+        }
+        
+        .bet-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .bet-icon {
+            font-size: 1.3rem;
+        }
+        
+        .bet-odds {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        
+        .bet-volume {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+        
+        /* Prediction Form */
+        .prediction-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 14, 26, 0.95);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .prediction-modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: var(--card-bg);
+            border: 2px solid var(--border-glow);
+            border-radius: 20px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .close-modal:hover {
+            color: var(--primary-red);
+            transform: rotate(90deg);
+        }
+        
+        .modal-header {
+            margin-bottom: 2rem;
+        }
+        
+        .modal-header h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .input-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        
+        .input-field {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glow);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-red);
+            box-shadow: 0 0 15px rgba(255, 8, 68, 0.3);
+        }
+        
+        .confirm-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, var(--primary-red), var(--accent-purple));
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .confirm-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+        
+        .confirm-btn:hover::before {
+            width: 400px;
+            height: 400px;
+        }
+        
+        .confirm-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 8, 68, 0.4);
+        }
+        
+        /* Leaderboard */
+        .leaderboard {
+            background: var(--card-bg);
+            border: 1px solid var(--border-glow);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-top: 3rem;
+            animation: fadeIn 1s ease-out 0.8s both;
+        }
+        
+        .leaderboard h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+        
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            transform: translateX(5px);
+        }
+        
+        .rank {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            width: 40px;
+        }
+        
+        .rank.gold { color: #FFD700; }
+        .rank.silver { color: #C0C0C0; }
+        .rank.bronze { color: #CD7F32; }
+        
+        .trader-info {
+            flex: 1;
+            margin-left: 1rem;
+        }
+        
+        .trader-name {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .trader-stats {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        .profit {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-green);
+        }
+        
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .betting-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">TRUST<span class="slash">/</span>SLASH</div>
+                <button class="wallet-btn" onclick="connectWallet()">CONNECT WALLET</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="hero">
+            <h1>Predict the <span class="slash">SLASH</span></h1>
+            <p>Bet on reputation outcomes in real-time. Will they survive the slash or fall from grace? The markets decide.</p>
+        </section>
+
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="stat-label">Active Slashes</div>
+                <div class="stat-value">47</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Volume</div>
+                <div class="stat-value">$2.4M</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Markets Resolved</div>
+                <div class="stat-value">1,832</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active Traders</div>
+                <div class="stat-value">15.2K</div>
+            </div>
+        </div>
+
+        <section class="markets-section">
+            <div class="section-header">
+                <h2>Active Markets</h2>
+                <div class="filter-tabs">
+                    <button class="filter-tab active">All</button>
+                    <button class="filter-tab">High Stakes</button>
+                    <button class="filter-tab">Closing Soon</button>
+                </div>
+            </div>
+
+            <div class="markets-grid">
+                <div class="market-card">
+                    <div class="market-header">
+                        <div class="target-info">
+                            <h3 class="target-name">@cryptowhale47</h3>
+                            <span class="slash-status">⚡ Slash Active</span>
+                        </div>
+                        <div class="time-remaining">
+                            Closes in
+                            <span class="time-value">4h 32m</span>
+                        </div>
+                    </div>
+
+                    <div class="reputation-bar">
+                        <div class="rep-label">
+                            <span>Reputation Score</span>
+                            <span class="rep-current">847 / 1000</span>
+                        </div>
+                        <div class="rep-progress">
+                            <div class="rep-fill" style="width: 84.7%"></div>
+                        </div>
+                    </div>
+
+                    <div class="betting-section">
+                        <div class="bet-option bet-slash" onclick="openBetModal('cryptowhale47', 'SLASH')">
+                            <div class="bet-label">
+                                <span class="bet-icon">⚔️</span>
+                                <span>WILL SLASH</span>
+                            </div>
+                            <div class="bet-odds">2.4x</div>
+                            <div class="bet-volume">$142K volume</div>
+                        </div>
+                        <div class="bet-option bet-survive" onclick="openBetModal('cryptowhale47', 'SURVIVE')">
+                            <div class="bet-label">
+                                <span class="bet-icon">🛡️</span>
+                                <span>WILL SURVIVE</span>
+                            </div>
+                            <div class="bet-odds">1.6x</div>
+                            <div class="bet-volume">$203K volume</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="market-card">
+                    <div class="market-header">
+                        <div class="target-info">
+                            <h3 class="target-name">@defi_guru</h3>
+                            <span class="slash-status">⚡ Slash Active</span>
+                        </div>
+                        <div class="time-remaining">
+                            Closes in
+                            <span class="time-value">12h 05m</span>
+                        </div>
+                    </div>
+
+                    <div class="reputation-bar">
+                        <div class="rep-label">
+                            <span>Reputation Score</span>
+                            <span class="rep-current">623 / 1000</span>
+                        </div>
+                        <div class="rep-progress">
+                            <div class="rep-fill" style="width: 62.3%"></div>
+                        </div>
+                    </div>
+
+                    <div class="betting-section">
+                        <div class="bet-option bet-slash" onclick="openBetModal('defi_guru', 'SLASH')">
+                            <div class="bet-label">
+                                <span class="bet-icon">⚔️</span>
+                                <span>WILL SLASH</span>
+                            </div>
+                            <div class="bet-odds">3.1x</div>
+                            <div class="bet-volume">$87K volume</div>
+                        </div>
+                        <div class="bet-option bet-survive" onclick="openBetModal('defi_guru', 'SURVIVE')">
+                            <div class="bet-label">
+                                <span class="bet-icon">🛡️</span>
+                                <span>WILL SURVIVE</span>
+                            </div>
+                            <div class="bet-odds">1.4x</div>
+                            <div class="bet-volume">$165K volume</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="market-card">
+                    <div class="market-header">
+                        <div class="target-info">
+                            <h3 class="target-name">@nft_collector</h3>
+                            <span class="slash-status">⚡ Slash Active</span>
+                        </div>
+                        <div class="time-remaining">
+                            Closes in
+                            <span class="time-value">1h 47m</span>
+                        </div>
+                    </div>
+
+                    <div class="reputation-bar">
+                        <div class="rep-label">
+                            <span>Reputation Score</span>
+                            <span class="rep-current">912 / 1000</span>
+                        </div>
+                        <div class="rep-progress">
+                            <div class="rep-fill" style="width: 91.2%"></div>
+                        </div>
+                    </div>
+
+                    <div class="betting-section">
+                        <div class="bet-option bet-slash" onclick="openBetModal('nft_collector', 'SLASH')">
+                            <div class="bet-label">
+                                <span class="bet-icon">⚔️</span>
+                                <span>WILL SLASH</span>
+                            </div>
+                            <div class="bet-odds">5.2x</div>
+                            <div class="bet-volume">$45K volume</div>
+                        </div>
+                        <div class="bet-option bet-survive" onclick="openBetModal('nft_collector', 'SURVIVE')">
+                            <div class="bet-label">
+                                <span class="bet-icon">🛡️</span>
+                                <span>WILL SURVIVE</span>
+                            </div>
+                            <div class="bet-odds">1.2x</div>
+                            <div class="bet-volume">$289K volume</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="market-card">
+                    <div class="market-header">
+                        <div class="target-info">
+                            <h3 class="target-name">@protocol_dev</h3>
+                            <span class="slash-status">⚡ Slash Active</span>
+                        </div>
+                        <div class="time-remaining">
+                            Closes in
+                            <span class="time-value">23h 12m</span>
+                        </div>
+                    </div>
+
+                    <div class="reputation-bar">
+                        <div class="rep-label">
+                            <span>Reputation Score</span>
+                            <span class="rep-current">734 / 1000</span>
+                        </div>
+                        <div class="rep-progress">
+                            <div class="rep-fill" style="width: 73.4%"></div>
+                        </div>
+                    </div>
+
+                    <div class="betting-section">
+                        <div class="bet-option bet-slash" onclick="openBetModal('protocol_dev', 'SLASH')">
+                            <div class="bet-label">
+                                <span class="bet-icon">⚔️</span>
+                                <span>WILL SLASH</span>
+                            </div>
+                            <div class="bet-odds">1.9x</div>
+                            <div class="bet-volume">$178K volume</div>
+                        </div>
+                        <div class="bet-option bet-survive" onclick="openBetModal('protocol_dev', 'SURVIVE')">
+                            <div class="bet-label">
+                                <span class="bet-icon">🛡️</span>
+                                <span>WILL SURVIVE</span>
+                            </div>
+                            <div class="bet-odds">1.8x</div>
+                            <div class="bet-volume">$195K volume</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="leaderboard">
+            <h3>🏆 Top Predictors</h3>
+            <div class="leaderboard-item">
+                <div class="rank gold">1</div>
+                <div class="trader-info">
+                    <div class="trader-name">0x742d...a3f9</div>
+                    <div class="trader-stats">Win Rate: 78% • 156 predictions</div>
+                </div>
+                <div class="profit">+$47,892</div>
+            </div>
+            <div class="leaderboard-item">
+                <div class="rank silver">2</div>
+                <div class="trader-info">
+                    <div class="trader-name">0x9c1e...b2d4</div>
+                    <div class="trader-stats">Win Rate: 74% • 203 predictions</div>
+                </div>
+                <div class="profit">+$39,124</div>
+            </div>
+            <div class="leaderboard-item">
+                <div class="rank bronze">3</div>
+                <div class="trader-info">
+                    <div class="trader-name">0x4a8f...c7e1</div>
+                    <div class="trader-stats">Win Rate: 71% • 128 predictions</div>
+                </div>
+                <div class="profit">+$32,567</div>
+            </div>
+            <div class="leaderboard-item">
+                <div class="rank">4</div>
+                <div class="trader-info">
+                    <div class="trader-name">0x6d2b...f9a8</div>
+                    <div class="trader-stats">Win Rate: 69% • 189 predictions</div>
+                </div>
+                <div class="profit">+$28,901</div>
+            </div>
+            <div class="leaderboard-item">
+                <div class="rank">5</div>
+                <div class="trader-info">
+                    <div class="trader-name">0x3f5c...e4b2</div>
+                    <div class="trader-stats">Win Rate: 67% • 142 predictions</div>
+                </div>
+                <div class="profit">+$24,335</div>
+            </div>
+        </section>
+    </div>
+
+    <div class="prediction-modal" id="betModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeBetModal()">×</button>
+            <div class="modal-header">
+                <h3 id="modalTitle">Place Your Prediction</h3>
+                <p style="color: var(--text-secondary);" id="modalSubtitle"></p>
+            </div>
+            <div class="input-group">
+                <label class="input-label">Amount (ETH)</label>
+                <input type="number" class="input-field" placeholder="0.00" step="0.01" min="0">
+            </div>
+            <div class="input-group">
+                <label class="input-label">Potential Return</label>
+                <input type="text" class="input-field" value="0.00 ETH" readonly style="background: rgba(255, 255, 255, 0.02);">
+            </div>
+            <button class="confirm-btn" onclick="confirmBet()">CONFIRM PREDICTION</button>
+        </div>
+    </div>
+
+    <script>
+        function connectWallet() {
+            alert('Wallet connection coming soon! This would integrate with MetaMask or other Web3 wallets.');
+        }
+
+        function openBetModal(target, type) {
+            const modal = document.getElementById('betModal');
+            const title = document.getElementById('modalTitle');
+            const subtitle = document.getElementById('modalSubtitle');
+            
+            title.textContent = `Predict: ${type === 'SLASH' ? 'WILL SLASH' : 'WILL SURVIVE'}`;
+            subtitle.textContent = `Target: @${target}`;
+            subtitle.style.color = type === 'SLASH' ? 'var(--primary-red)' : 'var(--primary-green)';
+            
+            modal.classList.add('active');
+        }
+
+        function closeBetModal() {
+            const modal = document.getElementById('betModal');
+            modal.classList.remove('active');
+        }
+
+        function confirmBet() {
+            alert('Prediction placed! In production, this would execute a smart contract transaction.');
+            closeBetModal();
+        }
+
+        // Close modal on background click
+        document.getElementById('betModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeBetModal();
+            }
+        });
+
+        // Filter tabs functionality
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Dynamic odds calculation on input
+        const amountInput = document.querySelector('input[type="number"]');
+        const returnInput = document.querySelector('input[readonly]');
+        
+        if (amountInput) {
+            amountInput.addEventListener('input', function() {
+                const amount = parseFloat(this.value) || 0;
+                const odds = 2.4; // This would be dynamic based on the selected market
+                const potentialReturn = (amount * odds).toFixed(2);
+                returnInput.value = `${potentialReturn} ETH`;
+            });
+        }
+    </script>
+</body>
+</html>
